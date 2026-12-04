@@ -15,11 +15,11 @@ body {
 
 .image-container {
   position: relative;
-  width: 100px;
-  height: 100px;
-  transform-style: preserve-3d;
-  transform: perspective(1000px) rotateY(0deg);
-  transition: transform 0.7s;
+  top: -25px;
+  width: min(88vw, 720px);
+  height: min(70vh, 720px, calc(100vh - 144px));
+  overflow: hidden;
+  touch-action: pan-y;
 }
 
 .image-container span {
@@ -27,7 +27,12 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  transform: rotateY(calc(var(--i) * 18deg)) translateZ(1000px);
+  height: 100%;
+  display: none;
+}
+
+.image-container span[aria-hidden="false"] {
+  display: block;
 }
 
 .image-container span img {
@@ -35,16 +40,20 @@ body {
   top: 0;
   left: 0;
   width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .btn-container {
-  position: relative;
+  position: absolute;
+  top: calc(50% + min(35vh, 360px, calc(50vh - 72px)) + 16px);
   width: 100%;
+  height: 44px;
 }
 
 .btn {
   position: absolute;
-  bottom: -200px;
+  top: 0;
   background-color: rgb(234, 201, 235);
   border: 1px solid rgb(179, 143, 174);
   padding: 10px 20px;
@@ -73,17 +82,6 @@ body {
     background-size: cover;
     justify-content: center;  /* ✅ Centers horizontally */
     align-items: center;  /* ✅ Centers vertically */
-  }
-
-
-  .image-container {
-    position: relative;
-    width: 80px;
-    height: 80px;
-  }
-
-  .image-container span {
-    transform: rotateY(calc(var(--i) * 18deg)) translateZ(1000px);
   }
 
 

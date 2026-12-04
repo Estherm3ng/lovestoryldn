@@ -18,7 +18,8 @@ to stop the server. This previews your local files without deploying the site.
 Use **Prev / Next**, the **left / right arrow keys**, or **swipe across the photo**
 on a phone. The gallery wraps from the last photo to the first. It displays one
 photo at a time, fits the full photo without cropping, and respects reduced-motion
-preferences. The original stylesheet is unchanged.
+preferences. Layout styles are in `src/style.css`; the photo sits 25px above the
+center on both desktop and mobile.
 
 ### Add more photos
 

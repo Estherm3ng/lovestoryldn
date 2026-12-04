@@ -7,49 +7,22 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let currentIndex = 0;
 let isTransitioning = false;
 
-// Override only the old ring geometry; keep the stylesheet and its visual style.
-Object.assign(imageContainerEl.style, {
-    width: "min(88vw, 720px)",
-    height: "min(70vh, 720px, calc(100vh - 144px))",
-    transform: "none",
-    transformStyle: "flat",
-    transition: "none",
-    overflow: "hidden",
-    touchAction: "pan-y",
-});
 imageContainerEl.setAttribute("role", "region");
 imageContainerEl.setAttribute("aria-roledescription", "carousel");
 imageContainerEl.setAttribute("aria-label", "Love story photos");
 imageContainerEl.setAttribute("aria-live", "polite");
 
 slides.forEach((slide, index) => {
-    Object.assign(slide.style, {
-        height: "100%",
-        transform: "none",
-        display: index === currentIndex ? "block" : "none",
-    });
     slide.setAttribute("role", "group");
     slide.setAttribute("aria-roledescription", "slide");
     slide.setAttribute("aria-label", `${index + 1} of ${slides.length}`);
     slide.setAttribute("aria-hidden", String(index !== currentIndex));
 
     const image = slide.querySelector("img");
-    Object.assign(image.style, {
-        height: "100%",
-        objectFit: "contain",
-    });
     image.draggable = false;
 });
 
-// Keep the original button appearance, but place controls below the larger photo.
-Object.assign(document.querySelector(".btn-container").style, {
-    position: "absolute",
-    top: "calc(50% + min(35vh, 360px, calc(50vh - 72px)) + 16px)",
-    height: "44px",
-});
 [prevEl, nextEl].forEach((button) => {
-    button.style.top = "0";
-    button.style.bottom = "auto";
     button.disabled = slides.length < 2;
 });
 
@@ -98,9 +71,7 @@ async function moveSlide(direction) {
         ], 180);
 
         // Hide the old slide before showing the new one: never two photos at once.
-        outgoing.style.display = "none";
         outgoing.setAttribute("aria-hidden", "true");
-        incoming.style.display = "block";
         incoming.setAttribute("aria-hidden", "false");
         currentIndex = nextIndex;
 
