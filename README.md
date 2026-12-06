@@ -13,6 +13,17 @@ python3 -m http.server 8000
 Visit `http://localhost:8000` and refresh after making changes. Press **Ctrl+C**
 to stop the server. This previews your local files without deploying the site.
 
+## Publishing
+
+Push to `main`. GitHub Pages publishes from that branch using its automatic
+**pages build and deployment** workflow. There is no separate deployment workflow
+in this repository.
+
+The JavaScript and CSS URLs in `index.html` include a version (`?v=20261207`).
+When changing how the page, script, or styles work together, update that version
+in both URLs so visitors load matching files instead of older cached copies.
+Use **Ctrl+Shift+R** to bypass cached files when checking an update yourself.
+
 ## Photo slideshow
 
 Use **Prev / Next**, the **left / right arrow keys**, or **swipe across the photo**
