@@ -22,19 +22,27 @@ preferences. Layout styles are in `src/style.css`; the photo sits 25px above the
 center on both desktop and mobile.
 
 Photos shatter into heart-shaped fragments, scatter, then reassemble into the
-next photo. Replay a sample at `http://localhost:8000/heart-preview.html`.
+next photo. The hearts use the same pink as the buttons.
+
+The website has three source files: `index.html` for the page, `src/index.js` for
+the photo list and slideshow, and `src/style.css` for its appearance. Photos,
+music, and other assets stay in `asset/`.
 
 ### Add more photos
 
 1. Copy your photos into `asset/`.
-2. Add an entry inside `.image-container` in `index.html`, in the order you want:
+2. Add its path to `PHOTO_PATHS` at the top of `src/index.js`, in the order you want:
 
-   ```html
-   <span><img src="asset/my-new-photo.jpg" alt="Describe your photo" loading="lazy"></span>
+   ```js
+   const PHOTO_PATHS = [
+       "asset/IMG_2280 2.jpg",
+       "asset/my-new-photo.jpg",
+       // Add more photo paths here.
+   ];
    ```
 
-3. Save and reload the page. The slideshow counts the entries automatically;
-   there is no image limit, rotation angle, or JavaScript setting to update.
+3. Save and reload the page. The slideshow creates and counts the slides
+   automatically; no HTML edits or animation settings need changing.
 
-Photos must be listed in the HTML; copying a file into `asset/` alone does not add
+Photos must be listed in `PHOTO_PATHS`; copying a file into `asset/` alone does not add
 it to the gallery. This remains a static website, with no upload service required.
