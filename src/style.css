@@ -1,4 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=swap');
+
+:root {
+  --accent-pink: rgb(234, 201, 235);
+}
+
 body {
   margin: 0;
   display: flex;
@@ -44,6 +49,19 @@ body {
   object-fit: contain;
 }
 
+.heart-transition-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.heart-transition-source {
+  visibility: hidden;
+}
+
 .btn-container {
   position: absolute;
   top: calc(50% + min(35vh, 360px, calc(50vh - 72px)) + 16px);
@@ -54,7 +72,7 @@ body {
 .btn {
   position: absolute;
   top: 0;
-  background-color: rgb(234, 201, 235);
+  background-color: var(--accent-pink);
   border: 1px solid rgb(179, 143, 174);
   padding: 10px 20px;
   border-radius: 5px;
@@ -80,8 +98,8 @@ body {
 
   body {
     background-size: cover;
-    justify-content: center;  /* ✅ Centers horizontally */
-    align-items: center;  /* ✅ Centers vertically */
+    justify-content: center;
+    align-items: center;
   }
 
 

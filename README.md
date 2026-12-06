@@ -21,6 +21,9 @@ photo at a time, fits the full photo without cropping, and respects reduced-moti
 preferences. Layout styles are in `src/style.css`; the photo sits 25px above the
 center on both desktop and mobile.
 
+Photos shatter into heart-shaped fragments, scatter, then reassemble into the
+next photo. Replay a sample at `http://localhost:8000/heart-preview.html`.
+
 ### Add more photos
 
 1. Copy your photos into `asset/`.

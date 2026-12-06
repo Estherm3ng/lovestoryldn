@@ -2,7 +2,6 @@ const imageContainerEl = document.querySelector(".image-container");
 const slides = Array.from(imageContainerEl.querySelectorAll("span"));
 const prevEl = document.getElementById("prev");
 const nextEl = document.getElementById("next");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let currentIndex = 0;
 let isTransitioning = false;
@@ -44,43 +43,21 @@ async function moveSlide(direction) {
     const image = incoming.querySelector("img");
     image.loading = "eager";
 
-    // Load the next photo before moving the current one out.
-    try {
-        await image.decode();
-    } catch {
-        // A missing image must not lock the navigation controls.
-    }
-
-    const animations = [];
-    const animate = async (slide, keyframes, duration) => {
-        if (reducedMotion.matches || !slide.animate) return;
-        const animation = slide.animate(keyframes, {
-            duration,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            fill: "both",
-        });
-        animations.push(animation);
-        // Cancellation should still allow navigation to finish.
-        await animation.finished.catch(() => {});
-    };
-
-    try {
-        await animate(outgoing, [
-            { transform: "translateX(0)", opacity: 1 },
-            { transform: `translateX(${-direction * 8}%)`, opacity: 0 },
-        ], 180);
-
-        // Hide the old slide before showing the new one: never two photos at once.
+    const swap = () => {
         outgoing.setAttribute("aria-hidden", "true");
         incoming.setAttribute("aria-hidden", "false");
         currentIndex = nextIndex;
+    };
 
-        await animate(incoming, [
-            { transform: `translateX(${direction * 8}%)`, opacity: 0 },
-            { transform: "translateX(0)", opacity: 1 },
-        ], 320);
+    try {
+        // Decode before breaking the photo apart so reassembly is ready to paint.
+        const source = outgoing.querySelector("img");
+        await Promise.all([source.decode(), image.decode()]);
+        await window.heartShatter(imageContainerEl, source, image, swap, direction);
+    } catch {
+        // A missing image or unsupported canvas must not lock navigation.
+        swap();
     } finally {
-        animations.forEach((animation) => animation.cancel());
         isTransitioning = false;
         preloadNeighbors();
     }
