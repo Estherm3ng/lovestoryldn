@@ -56,6 +56,8 @@ const PHOTO_PATHS = [
 const imageContainerEl = document.querySelector(".image-container");
 const prevEl = document.getElementById("prev");
 const nextEl = document.getElementById("next");
+const controlsEl = document.querySelector(".btn-container");
+const touchScreen = window.matchMedia("(pointer: coarse)");
 
 let currentIndex = 0;
 let isTransitioning = false;
@@ -72,6 +74,9 @@ const slides = PHOTO_PATHS.map((src, index) => {
     image.src = src;
     image.alt = `Love story photo ${index + 1}`;
     image.draggable = false;
+    image.addEventListener("load", () => {
+        if (slides[currentIndex]?.querySelector("img") === image) updateDesktopLayout(image);
+    });
     slide.appendChild(image);
     return slide;
 });
@@ -80,6 +85,48 @@ imageContainerEl.replaceChildren(...slides);
 [prevEl, nextEl].forEach((button) => {
     button.disabled = slides.length < 2;
 });
+
+function desktopPhotoLayout(image) {
+    const stage = imageContainerEl.getBoundingClientRect();
+    const controls = controlsEl.getBoundingClientRect();
+    const rootStyle = getComputedStyle(document.documentElement);
+    const gapRatio = parseFloat(rootStyle.getPropertyValue("--controls-gap-ratio"));
+    const inset = parseFloat(rootStyle.getPropertyValue("--page-inset"));
+    const availableControlsWidth = Math.max(1, document.documentElement.clientWidth - 2 * inset);
+    const buttonWidth = Math.max(prevEl.offsetWidth, nextEl.offsetWidth);
+    const centerY = stage.top + stage.height / 2;
+
+    // Fit inside the 85% photo area while keeping button gaps proportional to
+    // the displayed photo. Once the photo stops growing, its gaps stop too.
+    const sideWidth = Math.max(1, (availableControlsWidth - 2 * buttonWidth) / (1 + 2 * gapRatio));
+    const sideScale = Math.min(stage.width / image.naturalWidth,
+        sideWidth / image.naturalWidth, stage.height / image.naturalHeight);
+    const aboveScale = Math.max(0, Math.min(stage.width / image.naturalWidth,
+        stage.height / image.naturalHeight,
+        (controls.top - centerY) / (image.naturalHeight / 2 + gapRatio * image.naturalWidth)));
+    const beside = sideScale >= aboveScale;
+    const scale = Math.max(sideScale, aboveScale);
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    const gap = width * gapRatio;
+    const controlsWidth = beside ? width + 2 * (buttonWidth + gap)
+        : Math.max(width, prevEl.offsetWidth + nextEl.offsetWidth + gap);
+    return { width, height, controlsWidth: Math.min(availableControlsWidth, controlsWidth) };
+}
+
+function updateDesktopLayout(image = slides[currentIndex]?.querySelector("img")) {
+    if (touchScreen.matches || !image?.naturalWidth) return;
+    const layout = desktopPhotoLayout(image);
+    const style = document.documentElement.style;
+    style.setProperty("--photo-width", `${layout.width}px`);
+    style.setProperty("--photo-height", `${layout.height}px`);
+    style.setProperty("--controls-width", `${layout.controlsWidth}px`);
+}
+
+window.addEventListener("resize", () => updateDesktopLayout());
+document.addEventListener("fullscreenchange", () => updateDesktopLayout());
+touchScreen.addEventListener("change", () => updateDesktopLayout());
+document.fonts.ready.then(() => updateDesktopLayout());
 
 function preloadNeighbors() {
     if (!slides.length) return;
@@ -103,6 +150,7 @@ async function moveSlide(direction) {
         outgoing.setAttribute("aria-hidden", "true");
         incoming.setAttribute("aria-hidden", "false");
         currentIndex = nextIndex;
+        updateDesktopLayout(image);
     };
 
     try {
@@ -174,6 +222,11 @@ async function heartShatter(container, source, target, swap, direction = 1) {
     const box = { x: bounds.left - stage.left, y: bounds.top - stage.top,
         width: bounds.width, height: bounds.height };
     const fit = (image) => {
+        if (!touchScreen.matches) {
+            const layout = desktopPhotoLayout(image);
+            return { x: (width - layout.width) / 2, y: (height - layout.height) / 2,
+                width: layout.width, height: layout.height };
+        }
         const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
         const w = image.naturalWidth * scale;
         const h = image.naturalHeight * scale;
@@ -215,8 +268,9 @@ async function heartShatter(container, source, target, swap, direction = 1) {
         };
     });
 
-    // Cap resolution to keep the moving fragments light on mobile.
-    const density = Math.min(window.devicePixelRatio || 1, 2);
+    // Bound the canvas resolution even in a large or high-density full-screen window.
+    const density = Math.min(window.devicePixelRatio || 1, 2,
+        Math.sqrt(4000000 / (width * height)));
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
     canvas.className = "heart-transition-canvas";
